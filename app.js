@@ -489,9 +489,13 @@
     ctx.restore();
   }
 
-  function drawHouses() {
+  function drawHouses(dt) {
     for (const h of houses) {
-      const hx = h.nx * width;
+      if (h.shakeTimer > 0) h.shakeTimer = Math.max(0, h.shakeTimer - dt);
+      if (h.flashTimer > 0) h.flashTimer = Math.max(0, h.flashTimer - dt);
+
+      const shakeX = h.shakeTimer > 0 ? Math.sin(time * 55) * 5 * (h.shakeTimer / 0.35) : 0;
+      const hx = h.nx * width + shakeX;
       const hy = height * 0.575;
       const s = h.scale;
 
@@ -503,12 +507,12 @@
       ctx.fillRect(-26 * s, 0, 5 * s, 14 * s);
       ctx.fillRect(21 * s, 0, 5 * s, 14 * s);
 
-      // House body
-      ctx.fillStyle = h.wallColor;
+      // House body (flashes red on wave hit)
+      ctx.fillStyle = h.flashTimer > 0 ? '#f1948a' : h.wallColor;
       ctx.fillRect(-30 * s, -34 * s, 60 * s, 36 * s);
 
       // Pitched roof
-      ctx.fillStyle = h.roofColor;
+      ctx.fillStyle = h.flashTimer > 0 ? '#e74c3c' : h.roofColor;
       ctx.beginPath();
       ctx.moveTo(-38 * s, -32 * s);
       ctx.lineTo(0, -58 * s);
@@ -520,9 +524,31 @@
       ctx.fillStyle = '#784212';
       ctx.fillRect(-7 * s, -20 * s, 14 * s, 22 * s);
 
-      ctx.fillStyle = '#f9e79f';
+      ctx.fillStyle = h.hp > 0 ? '#f9e79f' : '#566573';
       ctx.fillRect(12 * s, -24 * s, 11 * s, 11 * s);
       ctx.fillRect(-23 * s, -24 * s, 11 * s, 11 * s);
+
+      // Individual Health Bar
+      const barW = 56 * s;
+      const barH = 7;
+      const barY = -72 * s;
+      const pct = Math.max(0, h.hp / h.maxHp);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.fillRect(-barW / 2 - 1, barY - 1, barW + 2, barH + 2);
+
+      ctx.fillStyle = pct > 0.6 ? '#2ecc71' : pct > 0.3 ? '#f39c12' : '#e74c3c';
+      ctx.fillRect(-barW / 2, barY, barW * pct, barH);
+
+      // Warning icon when house is damaged or unprotected
+      if (pct < 0.6 || h.flashTimer > 0) {
+        const pulse = 0.75 + Math.sin(time * 7) * 0.25;
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = '#f1c40f';
+        ctx.font = 'bold 16px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⚠', 0, barY - 7);
+      }
 
       ctx.restore();
 
@@ -731,8 +757,32 @@
         }
       }
 
-      // Reset wave when it reaches the shore
+      // Reset wave when it reaches the shore (damage nearest unprotected house)
       if (w.yOffset <= 4) {
+        if (gameStarted && !gameEnded && !w.slowed) {
+          let nearestHouse = null;
+          let minDist = Infinity;
+          for (const h of houses) {
+            const d = Math.abs(h.nx * width - wx);
+            if (d < minDist && h.hp > 0) {
+              minDist = d;
+              nearestHouse = h;
+            }
+          }
+          if (nearestHouse && minDist < width * 0.22) {
+            nearestHouse.hp = Math.max(0, nearestHouse.hp - 12);
+            nearestHouse.shakeTimer = 0.35;
+            nearestHouse.flashTimer = 0.35;
+            window.tropicalAudio.playWaveHit();
+            confirmations.push({
+              x: nearestHouse.nx * width,
+              y: height * 0.5,
+              text: '-12 HP',
+              life: 0.9,
+              maxLife: 0.9,
+            });
+          }
+        }
         w.yOffset = 130 + Math.random() * 90;
         w.nx = 0.1 + Math.random() * 0.8;
         w.speed = w.baseSpeed;
@@ -758,11 +808,21 @@
     lastTimestamp = now;
     time += dt;
 
+    if (gameStarted && !gameEnded) {
+      timeLeft = Math.max(0, timeLeft - dt);
+      timerDisplayEl.textContent = `${Math.ceil(timeLeft)}s`;
+      const allDestroyed = houses.every((h) => h.hp <= 0);
+      if (timeLeft <= 0 || allDestroyed) {
+        gameEnded = true;
+        continueBanner.classList.remove('hidden');
+      }
+    }
+
     drawSky();
     drawClouds(dt);
     drawBirds(dt);
     drawBeachAndHills();
-    drawHouses();
+    drawHouses(dt);
     drawOcean();
     drawIncomingWaves(dt);
     drawMangroves(dt);
