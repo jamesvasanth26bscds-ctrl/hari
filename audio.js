@@ -176,6 +176,28 @@ class TropicalAudio {
     osc.stop(now + 0.22);
   }
 
+  playVictoryMusic() {
+    this.init();
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    const fanfare = [523.25, 659.25, 783.99, 1046.5];
+    fanfare.forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * 0.11);
+
+      gain.gain.setValueAtTime(0.001, now + i * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.11 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.65);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now + i * 0.11);
+      osc.stop(now + i * 0.11 + 0.7);
+    });
+  }
+
   playWaterSplash() {
     this.init();
     if (!this.ctx || this.isMuted) return;
@@ -223,6 +245,28 @@ class TropicalAudio {
     gain.connect(this.masterGain);
     osc.start(now);
     osc.stop(now + 0.22);
+  }
+
+  playVictoryMusic() {
+    this.init();
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    const fanfare = [523.25, 659.25, 783.99, 1046.5];
+    fanfare.forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * 0.11);
+
+      gain.gain.setValueAtTime(0.001, now + i * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.11 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.65);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now + i * 0.11);
+      osc.stop(now + i * 0.11 + 0.7);
+    });
   }
 
   _startOceanAmbience() {

@@ -25,10 +25,16 @@
   const saplingInventoryEl = document.getElementById('sapling-inventory');
   const dragGhost = document.getElementById('drag-ghost');
   const continueBanner = document.getElementById('continue-banner');
-  const continueBtn = document.getElementById('continue-btn');
+  const replayBtn = document.getElementById('replay-btn');
+  const nextLevelBtn = document.getElementById('next-level-btn');
   const plantActionBtn = document.getElementById('plant-action-btn');
   const cancelSelectBtn = document.getElementById('cancel-select-btn');
   const timerDisplayEl = document.getElementById('timer-display');
+  const scoreDisplayEl = document.getElementById('score-display');
+  const multiplierDisplayEl = document.getElementById('multiplier-display');
+  const finalScoreEl = document.getElementById('final-score');
+  const finalMultEl = document.getElementById('final-mult');
+  const starEls = document.querySelectorAll('#star-row .star');
 
   let width = 0;
   let height = 0;
@@ -36,6 +42,9 @@
   let gameEnded = false;
   let time = 0;
   let timeLeft = 60;
+  let score = 0;
+  let multiplier = 1.0;
+  let maxMultiplier = 1.0;
   let saplingsLeft = 6;
   let selectedSaplingIndex = 0;
   let isDraggingSapling = false;
@@ -254,10 +263,59 @@
     soundLabel.textContent = muted ? 'Sound: Off' : 'Sound: On';
   });
 
-  continueBtn.addEventListener('click', () => {
+  function showPerformanceScreen() {
+    gameEnded = true;
+    finalScoreEl.textContent = score;
+    finalMultEl.textContent = `x${maxMultiplier.toFixed(1)}`;
+
+    const minHp = Math.min(...houses.map((h) => h.hp));
+    const stars = minHp >= 70 ? 3 : minHp > 0 ? 2 : 1;
+
+    starEls.forEach((el) => el.classList.remove('earned'));
+    continueBanner.classList.remove('hidden');
+    window.tropicalAudio.playVictoryMusic();
+
+    for (let i = 0; i < stars; i++) {
+      setTimeout(() => {
+        starEls[i].classList.add('earned');
+      }, 220 * (i + 1));
+    }
+  }
+
+  function resetLevel() {
+    timeLeft = 60;
+    score = 0;
+    multiplier = 1.0;
+    maxMultiplier = 1.0;
+    saplingsLeft = 6;
+    selectedSaplingIndex = 0;
+    gameEnded = false;
+    scoreDisplayEl.textContent = '0 pts';
+    multiplierDisplayEl.textContent = 'x1.0';
+    timerDisplayEl.textContent = '60s';
+    houses.forEach((h) => {
+      h.hp = 100;
+      h.shakeTimer = 0;
+      h.flashTimer = 0;
+    });
+    plantingZones.forEach((z, idx) => {
+      z.planted = idx === 0 || idx === 3;
+      z.growth = z.planted ? 1 : 0;
+    });
+    continueBanner.classList.add('hidden');
+    renderSaplingTray();
+    updateHUD();
+  }
+
+  replayBtn.addEventListener('click', () => {
+    window.tropicalAudio.playButtonClick();
+    resetLevel();
+  });
+
+  nextLevelBtn.addEventListener('click', () => {
     window.tropicalAudio.playButtonClick();
     continueBanner.classList.add('hidden');
-    hudHintEl.textContent = 'Coastline Protected! Enjoy the peaceful tropical shore.';
+    hudHintEl.textContent = 'Level 1 Complete! Enjoy the protected coastline or click Replay.';
   });
 
   plantActionBtn.addEventListener('click', () => {
@@ -750,7 +808,13 @@
         if (hitMangrove) {
           w.slowed = true;
           w.speed = w.baseSpeed * 0.22; // Slow down after hitting mangrove barrier
-          if (gameStarted) {
+          if (gameStarted && !gameEnded) {
+            const gained = Math.round(10 * multiplier);
+            score += gained;
+            multiplier = Math.min(3.0, +(multiplier + 0.2).toFixed(1));
+            maxMultiplier = Math.max(maxMultiplier, multiplier);
+            scoreDisplayEl.textContent = `${score} pts`;
+            multiplierDisplayEl.textContent = `x${multiplier.toFixed(1)}`;
             spawnSplashEffects(wx, wy);
             window.tropicalAudio.playWaterSplash();
           }
@@ -773,6 +837,8 @@
             nearestHouse.hp = Math.max(0, nearestHouse.hp - 12);
             nearestHouse.shakeTimer = 0.35;
             nearestHouse.flashTimer = 0.35;
+            multiplier = 1.0;
+            multiplierDisplayEl.textContent = 'x1.0';
             window.tropicalAudio.playWaveHit();
             confirmations.push({
               x: nearestHouse.nx * width,
@@ -813,8 +879,7 @@
       timerDisplayEl.textContent = `${Math.ceil(timeLeft)}s`;
       const allDestroyed = houses.every((h) => h.hp <= 0);
       if (timeLeft <= 0 || allDestroyed) {
-        gameEnded = true;
-        continueBanner.classList.remove('hidden');
+        showPerformanceScreen();
       }
     }
 
