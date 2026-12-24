@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mangrove Guardians — Protect the Coastline</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene"></canvas>
+
+    <!-- Top-right Sound Toggle -->
+    <button id="sound-toggle" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
+      <svg id="sound-icon-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <span id="sound-label">Sound: On</span>
+    </button>
+
+    <!-- Title & Objective Overlay (Start Screen) -->
+    <div id="start-overlay" class="overlay">
+      <div class="glass-card">
+        <div class="badge">Coastal Conservation</div>
+        <h1>Mangrove Guardians</h1>
+        <p class="objective-text">
+          <strong>Objective:</strong> Protect the tropical coastline! Plant and nurture
+          mangroves along the shore to absorb wave energy, prevent erosion, and shield
+          the coastal village from rising tides.
+        </p>
+
+        <div class="button-group">
+          <button id="start-btn" class="primary-btn">
+            <span class="play-icon-wrap" aria-hidden="true">
+              <svg class="play-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+            </span>
+            <span>Start</span>
+          </button>
+
+          <button id="how-to-play-btn" class="secondary-btn">
+            How to Play
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to Play Modal -->
+    <div id="how-to-play-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="glass-card modal-card">
+        <h2 id="modal-title">How to Play</h2>
+        <ul class="instructions-list">
+          <li>
+            <span class="step-num">1</span>
+            <div>
+              <strong>Explore the Coastline:</strong> Watch the tropical waves, drifting clouds,
+              seabirds, and the cozy village nestled behind the sandy beach.
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>
+              <strong>Plant Mangroves:</strong> Click on the glowing <em>Mangrove Planting Zones</em>
+              along the shoreline to plant young mangrove trees.
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>
+              <strong>Shield the Village:</strong> Each mangrove strengthens the natural barrier,
+              calming incoming waves and raising your Coastline Protection score.
+            </div>
+          </li>
+        </ul>
+        <button id="close-modal-btn" class="primary-btn">Got It</button>
+      </div>
+    </div>
+
+    <!-- Active HUD (shown after Start) -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-pill">
+        <span class="hud-label">Mangroves Planted</span>
+        <span id="mangrove-count" class="hud-value">2 / 8</span>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-label">Coastline Protection</span>
+        <div class="progress-bar">
+          <div id="protection-fill" class="progress-fill" style="width: 25%"></div>
+        </div>
+        <span id="protection-pct" class="hud-value">25%</span>
+      </div>
+      <div class="hud-hint" id="hud-hint">Click any glowing planting zone along the shore to plant a mangrove!</div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
