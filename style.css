@@ -398,6 +398,48 @@ h2 {
   transform: none;
 }
 
+.tray-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.tray-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tray-btn.primary {
+  background: linear-gradient(135deg, #2ecc71, #1abc9c);
+  color: #06281e;
+  border-color: transparent;
+}
+
+.tray-btn.primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(46, 204, 113, 0.4);
+}
+
+.tray-btn.secondary {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.tray-btn.secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.tray-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .drag-ghost {
   position: fixed;
   z-index: 50;

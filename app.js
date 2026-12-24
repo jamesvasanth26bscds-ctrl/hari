@@ -26,6 +26,8 @@
   const dragGhost = document.getElementById('drag-ghost');
   const continueBanner = document.getElementById('continue-banner');
   const continueBtn = document.getElementById('continue-btn');
+  const plantActionBtn = document.getElementById('plant-action-btn');
+  const cancelSelectBtn = document.getElementById('cancel-select-btn');
 
   let width = 0;
   let height = 0;
@@ -36,6 +38,8 @@
   let isDraggingSapling = false;
   let dragX = 0;
   let dragY = 0;
+  let pointerX = -100;
+  let pointerY = -100;
   let hoveredZone = null;
 
   const particles = [];
@@ -119,6 +123,9 @@
         continueBanner.classList.remove('hidden');
       }, 650);
     }
+
+    plantActionBtn.disabled = selectedSaplingIndex < 0 || saplingsLeft <= 0;
+    cancelSelectBtn.disabled = selectedSaplingIndex < 0;
   }
 
   function renderSaplingTray() {
@@ -151,9 +158,10 @@
       if (!isUsed) {
         item.addEventListener('pointerdown', (e) => {
           e.preventDefault();
-          window.tropicalAudio.playButtonClick();
+          window.tropicalAudio.playSelect();
           selectedSaplingIndex = i;
           renderSaplingTray();
+          updateHUD();
           isDraggingSapling = true;
           dragX = e.clientX;
           dragY = e.clientY;
@@ -250,23 +258,47 @@
     hudHintEl.textContent = 'Coastline Protected! Enjoy the peaceful tropical shore.';
   });
 
-  // Global pointer events for dragging saplings
+  plantActionBtn.addEventListener('click', () => {
+    if (!gameStarted || selectedSaplingIndex < 0 || saplingsLeft <= 0) return;
+    window.tropicalAudio.playButtonClick();
+    const target = hoveredZone || plantingZones.find((z) => !z.planted);
+    if (target) {
+      plantInZone(target);
+    }
+  });
+
+  cancelSelectBtn.addEventListener('click', () => {
+    window.tropicalAudio.playButtonClick();
+    selectedSaplingIndex = -1;
+    renderSaplingTray();
+    updateHUD();
+  });
+
+  // Global pointer events for dragging & moving saplings
   window.addEventListener('pointermove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    pointerX = e.clientX - rect.left;
+    pointerY = e.clientY - rect.top;
+
+    if (gameStarted && selectedSaplingIndex >= 0) {
+      const prevHovered = hoveredZone;
+      hoveredZone = plantingZones.find((zone) => {
+        if (zone.planted) return false;
+        const zx = zone.nx * width;
+        const zy = getShoreY(zx) + 18;
+        return Math.hypot(pointerX - zx, pointerY - zy) < 42;
+      }) || null;
+
+      if (hoveredZone && hoveredZone !== prevHovered) {
+        window.tropicalAudio.playSelect();
+      }
+    }
+
     if (!isDraggingSapling) return;
     dragX = e.clientX;
     dragY = e.clientY;
     dragGhost.style.left = `${dragX}px`;
     dragGhost.style.top = `${dragY}px`;
-
-    const rect = canvas.getBoundingClientRect();
-    const mx = dragX - rect.left;
-    const my = dragY - rect.top;
-    hoveredZone = plantingZones.find((zone) => {
-      if (zone.planted) return false;
-      const zx = zone.nx * width;
-      const zy = getShoreY(zx) + 18;
-      return Math.hypot(mx - zx, my - zy) < 42;
-    }) || null;
   });
 
   window.addEventListener('pointerup', (e) => {
@@ -732,9 +764,31 @@
     drawOcean();
     drawIncomingWaves(dt);
     drawMangroves(dt);
+    drawPlacementIndicator();
     drawEffects(dt);
 
     requestAnimationFrame(loop);
+  }
+
+  function drawPlacementIndicator() {
+    if (!gameStarted || selectedSaplingIndex < 0 || saplingsLeft <= 0) return;
+    if (pointerX < 0 || pointerY < 0 || pointerY > height - 95) return;
+
+    const isValid = Boolean(hoveredZone);
+    ctx.save();
+    ctx.strokeStyle = isValid ? '#2ecc71' : '#e74c3c';
+    ctx.fillStyle = isValid ? 'rgba(46, 204, 113, 0.22)' : 'rgba(231, 76, 60, 0.2)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(pointerX, pointerY, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = 'bold 11px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isValid ? '#a8ffcb' : '#ffb3ab';
+    ctx.fillText(isValid ? 'Valid Zone' : 'Invalid', pointerX, pointerY - 24);
+    ctx.restore();
   }
 
   requestAnimationFrame(loop);
