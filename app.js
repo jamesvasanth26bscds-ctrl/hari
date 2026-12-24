@@ -40,6 +40,14 @@
 
   const particles = [];
   const confirmations = [];
+  const incomingWaves = Array.from({ length: 5 }, (_, i) => ({
+    nx: 0.12 + i * 0.19 + Math.random() * 0.05,
+    yOffset: 40 + Math.random() * 140,
+    speed: 28 + Math.random() * 14,
+    baseSpeed: 28 + Math.random() * 14,
+    width: 55 + Math.random() * 35,
+    slowed: false,
+  }));
 
   // Clouds
   const clouds = Array.from({ length: 7 }, (_, i) => ({
@@ -640,6 +648,76 @@
     }
   }
 
+  function spawnSplashEffects(wx, wy) {
+    for (let i = 0; i < 6; i++) {
+      const angle = -Math.PI * (0.2 + Math.random() * 0.6);
+      const speed = 22 + Math.random() * 35;
+      particles.push({
+        x: wx + (Math.random() - 0.5) * 16,
+        y: wy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 0.4 + Math.random() * 0.25,
+        maxLife: 0.65,
+        color: '#e8f8f5',
+        size: 2 + Math.random() * 2,
+      });
+    }
+    confirmations.push({
+      x: wx,
+      y: wy - 24,
+      text: '+10 Shield',
+      life: 1.1,
+      maxLife: 1.1,
+    });
+  }
+
+  function drawIncomingWaves(dt) {
+    for (const w of incomingWaves) {
+      w.yOffset -= w.speed * dt;
+      const wx = w.nx * width;
+      const shoreY = getShoreY(wx);
+      const wy = shoreY + w.yOffset;
+
+      // Check if wave hits a planted mangrove barrier
+      if (!w.slowed && w.yOffset < 34 && w.yOffset > 10) {
+        const hitMangrove = plantingZones.some((z) => {
+          if (!z.planted) return false;
+          const zx = z.nx * width;
+          return Math.abs(wx - zx) < 42;
+        });
+
+        if (hitMangrove) {
+          w.slowed = true;
+          w.speed = w.baseSpeed * 0.22; // Slow down after hitting mangrove barrier
+          if (gameStarted) {
+            spawnSplashEffects(wx, wy);
+            window.tropicalAudio.playWaterSplash();
+          }
+        }
+      }
+
+      // Reset wave when it reaches the shore
+      if (w.yOffset <= 4) {
+        w.yOffset = 130 + Math.random() * 90;
+        w.nx = 0.1 + Math.random() * 0.8;
+        w.speed = w.baseSpeed;
+        w.slowed = false;
+      }
+
+      const alpha = w.slowed ? 0.32 : 0.72;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+      ctx.lineWidth = w.slowed ? 2 : 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(wx - w.width * 0.5, wy);
+      ctx.quadraticCurveTo(wx, wy - (w.slowed ? 3 : 8), wx + w.width * 0.5, wy);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   let lastTimestamp = performance.now();
   function loop(now) {
     const dt = Math.min((now - lastTimestamp) / 1000, 0.05);
@@ -652,6 +730,7 @@
     drawBeachAndHills();
     drawHouses();
     drawOcean();
+    drawIncomingWaves(dt);
     drawMangroves(dt);
     drawEffects(dt);
 
