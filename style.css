@@ -317,3 +317,108 @@ h2 {
     opacity: 1;
   }
 }
+
+/* Sapling Inventory Tray */
+.sapling-tray {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: rgba(10, 45, 70, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.tray-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.tray-title {
+  font-weight: 700;
+  color: #e6f4f9;
+}
+
+.tray-count {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(46, 204, 113, 0.25);
+  border: 1px solid rgba(46, 204, 113, 0.5);
+  color: #a8ffcb;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.sapling-slots {
+  display: flex;
+  gap: 10px;
+}
+
+.sapling-item {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  touch-action: none;
+}
+
+.sapling-item:hover {
+  transform: translateY(-3px);
+  background: rgba(46, 204, 113, 0.22);
+  border-color: #2ecc71;
+}
+
+.sapling-item.selected {
+  border-color: #58d68d;
+  background: rgba(46, 204, 113, 0.3);
+  box-shadow: 0 0 12px rgba(46, 204, 113, 0.45);
+}
+
+.sapling-item.used {
+  opacity: 0.28;
+  cursor: default;
+  pointer-events: none;
+  transform: none;
+}
+
+.drag-ghost {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.15);
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+}
+
+/* Continue Banner */
+.continue-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(6, 35, 56, 0.42);
+  animation: fadeIn 0.4s ease;
+}
+
+.continue-card {
+  max-width: 440px;
+}

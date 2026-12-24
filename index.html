@@ -97,7 +97,45 @@
         </div>
         <span id="protection-pct" class="hud-value">25%</span>
       </div>
-      <div class="hud-hint" id="hud-hint">Click any glowing planting zone along the shore to plant a mangrove!</div>
+      <div class="hud-hint" id="hud-hint">Drag a mangrove sapling into any glowing planting zone along the shore!</div>
+    </div>
+
+    <!-- Sapling Inventory & Drag Tray (shown after Start) -->
+    <div id="sapling-tray" class="sapling-tray hidden" aria-label="Mangrove Sapling Inventory">
+      <div class="tray-header">
+        <span class="tray-title">Mangrove Saplings</span>
+        <span id="sapling-inventory" class="tray-count">6 left</span>
+      </div>
+      <div id="sapling-slots" class="sapling-slots"></div>
+    </div>
+
+    <!-- Floating Dragged Sapling -->
+    <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="44" height="44">
+        <path d="M24 38 C24 28, 24 22, 24 14" stroke="#5d4037" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M24 34 Q16 37 13 42" stroke="#5d4037" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M24 34 Q32 37 35 42" stroke="#5d4037" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <ellipse cx="17" cy="18" rx="8" ry="5" transform="rotate(-25 17 18)" fill="#2ecc71"/>
+        <ellipse cx="31" cy="18" rx="8" ry="5" transform="rotate(25 31 18)" fill="#27ae60"/>
+        <ellipse cx="24" cy="12" rx="7" ry="6" fill="#58d68d"/>
+      </svg>
+    </div>
+
+    <!-- Coastline Protected / Continue Banner -->
+    <div id="continue-banner" class="continue-banner hidden">
+      <div class="glass-card continue-card">
+        <div class="badge">Coastline Protected!</div>
+        <h2>Village Shielded</h2>
+        <p class="objective-text">
+          Every planting zone is now thriving with mangroves. The coastal village is safe from rising tides and erosion!
+        </p>
+        <button id="continue-btn" class="primary-btn">
+          <span>Continue</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 
