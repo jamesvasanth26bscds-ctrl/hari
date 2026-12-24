@@ -28,11 +28,14 @@
   const continueBtn = document.getElementById('continue-btn');
   const plantActionBtn = document.getElementById('plant-action-btn');
   const cancelSelectBtn = document.getElementById('cancel-select-btn');
+  const timerDisplayEl = document.getElementById('timer-display');
 
   let width = 0;
   let height = 0;
   let gameStarted = false;
+  let gameEnded = false;
   let time = 0;
+  let timeLeft = 60;
   let saplingsLeft = 6;
   let selectedSaplingIndex = 0;
   let isDraggingSapling = false;
@@ -82,12 +85,11 @@
     { nx: 0.90, planted: false, growth: 0, swayOffset: 6.0 },
   ];
 
-  // Coastal houses
+  // Three coastal houses with individual health bars
   const houses = [
-    { nx: 0.18, roofColor: '#d35400', wallColor: '#fdf2e9', scale: 1.0 },
-    { nx: 0.33, roofColor: '#c0392b', wallColor: '#fef9e7', scale: 0.9 },
-    { nx: 0.54, roofColor: '#e67e22', wallColor: '#ebf5fb', scale: 1.05 },
-    { nx: 0.74, roofColor: '#b03a2e', wallColor: '#fef5e7', scale: 0.95 },
+    { nx: 0.22, roofColor: '#d35400', wallColor: '#fdf2e9', scale: 1.0, hp: 100, maxHp: 100, shakeTimer: 0, flashTimer: 0 },
+    { nx: 0.50, roofColor: '#c0392b', wallColor: '#fef9e7', scale: 1.05, hp: 100, maxHp: 100, shakeTimer: 0, flashTimer: 0 },
+    { nx: 0.78, roofColor: '#e67e22', wallColor: '#ebf5fb', scale: 0.98, hp: 100, maxHp: 100, shakeTimer: 0, flashTimer: 0 },
   ];
 
   function resize() {
